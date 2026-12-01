@@ -13,13 +13,16 @@ import { PLAY_BG_URL, RADIO_NAME, RADIO_SLOGAN, SOCIALS } from "@/lib/media";
 import { APP_STORE_URL } from "@/lib/app-store";
 import { Button } from "@/components/ui/button";
 import { creditShare } from "@/lib/rewards-api";
+import { NewsTicker } from "@/components/NewsTicker";
 
 export const Route = createFileRoute("/")({
   component: Home,
-  loader: ({ context }) => {
-    void context.queryClient.prefetchQuery(articlesQuery({ perPage: 6 }));
-    void context.queryClient.prefetchQuery(podcastQuery());
-    void context.queryClient.prefetchQuery(videosQuery());
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.prefetchQuery(articlesQuery({ perPage: 6 })),
+      context.queryClient.prefetchQuery(podcastQuery()),
+      context.queryClient.prefetchQuery(videosQuery()),
+    ]);
   },
   head: () => ({
     meta: [
@@ -56,6 +59,7 @@ function Home() {
         <div className="relative overflow-hidden rounded-b-3xl shadow-lift">
           <img src={PLAY_BG_URL} alt="Écoute en direct" className="h-[26rem] w-full object-cover object-top" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#011b40] via-[#011b40]/55 to-[#011b40]/25" />
+          <NewsTicker articles={articlesQ.data ?? []} />
           <div className="absolute inset-x-0 bottom-0 space-y-3 px-4 pb-5 pt-16">
             <span className="inline-flex items-center gap-2 rounded-full bg-blood px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-white">
               <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> En direct

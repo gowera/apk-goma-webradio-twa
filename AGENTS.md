@@ -20,3 +20,5 @@
 - Keep friendships, private messages, read receipts and club posts/likes behind WordPress listener session checks; cursor pagination preserves history without exposing messages to non-friends.
 - Preserve migrated referral codes as WordPress user aliases while publishing new app invitation links, so older shared invitations remain usable.
 - Keep listener profile photos, comments and device registrations in the WordPress community module; accept only validated images uploaded by the acting member to prevent cross-account media reuse.
+- Load article category previews through the existing category-filtered WordPress queries, and share the five-latest selector between the carousel and Home ticker so both use the same editorial ordering.
+- Serialize and restore each request's QueryClient through the Router dehydrate/hydrate hooks so server-rendered feeds match the initial browser cache.

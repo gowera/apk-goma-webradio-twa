@@ -23,3 +23,5 @@ Launch prerequisite: the site owner must install/activate the ZIP on gomawebradi
 - [x] Verify connected club and conversation screens, then deliver the inspected version 1.6.0 plugin ZIP.
 - [x] Complete editable/public listener profiles, photos, club comments and bell/device notifications with WordPress-only storage.
 - [x] Deliver (PHP lint + typecheck; live push test pending) the inspected installable ZIP.
+- [ ] Organize Articles into WordPress category sections with a full-width five-article autoplay/swipe carousel.
+- [ ] Add a transparent latest-headline ticker below the Home header and verify both pages on desktop/mobile.

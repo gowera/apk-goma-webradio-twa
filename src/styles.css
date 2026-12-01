@@ -214,6 +214,20 @@ body { font-family: "Funnel Sans", system-ui, sans-serif; -webkit-tap-highlight-
 .gw-scroll-x { scrollbar-width: none; }
 .gw-scroll-x::-webkit-scrollbar { display: none; }
 
+/* Editorial overlays remain independent of the selected light/dark theme. */
+:root, .dark {
+  --gw-news-shade: linear-gradient(to top, oklch(0.17 0.04 255 / 0.96), oklch(0.17 0.04 255 / 0.45) 55%, transparent);
+  --gw-news-text-shadow: 0 1px 5px oklch(0.17 0.04 255 / 0.9);
+}
+.gw-news-shade { background: var(--gw-news-shade); }
+.gw-news-ticker { background: transparent; text-shadow: var(--gw-news-text-shadow); }
+.gw-headlines { animation: gw-marquee 90s linear infinite; }
+.gw-news-ticker:hover .gw-headlines, .gw-news-ticker:focus-within .gw-headlines { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .gw-headlines { animation: none; }
+  .gw-news-ticker > div { overflow-x: auto; }
+}
+
 .gw-article-content { font-size: 1rem; line-height: 1.8; text-align: justify; hyphens: auto; overflow-wrap: break-word; }
 .gw-article-content p, .gw-article-content li { text-align: justify; }
 .gw-article-content p { margin-bottom: 1rem; }

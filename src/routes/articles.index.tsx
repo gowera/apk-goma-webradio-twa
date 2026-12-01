@@ -1,10 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Screen } from "@/components/Screen";
-import { articlesPageQuery } from "@/lib/queries";
+import { articlesQuery, categoriesQuery } from "@/lib/queries";
 import { AsyncSection, CardListSkeleton } from "@/components/Async";
-import { ArticleFeed, Pagination } from "@/components/ArticleFeed";
+import { ArticleSlider } from "@/components/ArticleSlider";
+import { ArticleCategorySection } from "@/components/ArticleCategorySection";
+import { Button } from "@/components/ui/button";
 import { CategoryDrawer } from "@/components/CategoryDrawer";
 
 type Search = { page: number };
@@ -15,9 +17,11 @@ export const Route = createFileRoute("/articles/")({
     const raw = Number(search.page);
     return { page: Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 1 };
   },
-  loaderDeps: ({ search }) => ({ page: search.page }),
-  loader: ({ context, deps }) => {
-    void context.queryClient.prefetchQuery(articlesPageQuery({ perPage: 10, page: deps.page }));
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.prefetchQuery(articlesQuery({ perPage: 5 })),
+      context.queryClient.prefetchQuery(categoriesQuery()),
+    ]);
   },
   head: () => ({
     meta: [
@@ -33,32 +37,25 @@ export const Route = createFileRoute("/articles/")({
 });
 
 function Articles() {
-  const { page } = Route.useSearch();
-  const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
-  const articlesQ = useQuery(articlesPageQuery({ perPage: 10, page }));
-  const data = articlesQ.data;
-
-  const goPage = (p: number) => {
-    void navigate({ to: "/articles", search: { page: p } });
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const articlesQ = useQuery(articlesQuery({ perPage: 5 }));
+  const categoriesQ = useQuery(categoriesQuery());
 
   return (
     <Screen
       title="Actualités"
       action={
-        <button
+        <Button variant="ghost" size="icon"
           aria-label="Catégories"
           onClick={() => setMenu(true)}
           className="flex h-10 w-10 items-center justify-center rounded-full text-ink active:scale-95"
         >
           <span className="material-symbols-outlined">menu</span>
-        </button>
+        </Button>
       }
     >
       <CategoryDrawer open={menu} onClose={() => setMenu(false)} />
-      <div className="space-y-4 pt-4">
+      <div>
         <AsyncSection
           isPending={articlesQ.isPending}
           isError={articlesQ.isError}
@@ -67,11 +64,16 @@ function Articles() {
           errorMessage="Impossible de charger les actualités."
           skeleton={<CardListSkeleton rows={5} />}
         >
-          <ArticleFeed articles={data?.items ?? []} />
-          {(data?.items.length ?? 0) === 0 && (
+          <ArticleSlider articles={articlesQ.data ?? []} />
+          {(articlesQ.data?.length ?? 0) === 0 && (
             <p className="text-sm text-inkmute">Aucune actualité pour le moment.</p>
           )}
-          <Pagination page={data?.page ?? page} totalPages={data?.totalPages ?? 1} onPage={goPage} />
+        </AsyncSection>
+        <AsyncSection isPending={categoriesQ.isPending} isError={categoriesQ.isError} isFetching={categoriesQ.isFetching}
+          onRetry={() => void categoriesQ.refetch()} errorMessage="Impossible de charger les catégories." skeleton={<CardListSkeleton rows={3} />}>
+          {(categoriesQ.data ?? []).filter((category) => category.count > 0).map((category) => (
+            <ArticleCategorySection key={category.id} category={category} />
+          ))}
         </AsyncSection>
       </div>
     </Screen>
