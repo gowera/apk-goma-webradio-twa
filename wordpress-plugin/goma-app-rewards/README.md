@@ -1,6 +1,6 @@
 # GOMA WEBRADIO — Récompenses Application
 
-Plugin WordPress installable, version 1.6.0. WordPress 6.5+, PHP 8.0+, MySQL/MariaDB avec tables InnoDB et HTTPS requis. Les comptes et toutes les opérations de points restent sur votre WordPress ; aucun compte ni solde n’est enregistré dans Lovable Cloud.
+Plugin WordPress installable, version 1.7.0. WordPress 6.5+, PHP 8.0+, MySQL/MariaDB avec tables InnoDB et HTTPS requis. Les comptes et toutes les opérations de points restent sur votre WordPress ; aucun compte ni solde n’est enregistré dans Lovable Cloud.
 
 ## Installation
 
@@ -85,3 +85,9 @@ Désactiver ou supprimer l’extension ne supprime pas les points. Supprimer un 
 Créer un compte neuf, confirmer son email, se connecter, lire un article pendant 30 secondes, partager depuis Android, écouter une heure sans pause, puis contrôler le journal WordPress. Définir un cadeau de test et vérifier réservation, débit, annulation et remboursement. Les essais réalisés dans l’environnement isolé ne remplacent pas ce contrôle sur votre hébergement réel, notamment pour les emails et le suivi en arrière-plan Android.
 
 API : `https://gomawebradio.com/wp-json/goma-app/v1`. `config` est public ; les autres données personnelles nécessitent le jeton Bearer du compte application. POST JSON pour les actions ; GET pour `me`, `gifts` et `leaderboard`.
+## Réseau social des auditeurs (version 1.7.0)
+
+- Profils publics : photo, couverture, bio, ville, points, amis et publications.
+- Photos dans les publications du club (JPG, PNG, WebP, 5 Mo max), commentaires sous chaque publication.
+- Cloche de l'application : chaque nouvelle publication d'un autre membre apparaît dans les notifications.
+- Notifications push : ouvrir **GOMA Récompenses → Notifications du club** et coller la clé de compte de service Firebase (JSON). Sans cette clé, seule la cloche fonctionne.

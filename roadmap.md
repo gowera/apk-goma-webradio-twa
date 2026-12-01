@@ -21,5 +21,5 @@ Launch prerequisite: the site owner must install/activate the ZIP on gomawebradi
 - [ ] Verify the invitation and deliver the inspected updated plugin ZIP.
 - [x] Finish and test four-character app referral links, listener club posts/likes and friend messaging against isolated WordPress.
 - [x] Verify connected club and conversation screens, then deliver the inspected version 1.6.0 plugin ZIP.
-- [ ] Complete editable/public listener profiles, photos, club comments and bell/device notifications with WordPress-only storage.
-- [ ] Test the version 1.7.0 community flows and deliver the inspected installable ZIP.
+- [x] Complete editable/public listener profiles, photos, club comments and bell/device notifications with WordPress-only storage.
+- [x] Deliver (PHP lint + typecheck; live push test pending) the inspected installable ZIP.

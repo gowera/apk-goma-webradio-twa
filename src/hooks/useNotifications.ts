@@ -9,6 +9,8 @@ import {
   PUSH_SETTING_EVENT,
 } from "@/lib/firebase";
 import { onMessage } from "firebase/messaging";
+import { sessionToken } from "@/lib/rewards-api";
+import { clubNotices, registerClubDevice, utcDate } from "@/lib/social-api";
 
 declare global {
   interface Window {
@@ -18,7 +20,7 @@ declare global {
 
 export type NotificationItem = {
   id: string;
-  kind: "article" | "episode" | "video";
+  kind: "article" | "episode" | "video" | "club";
   icon: string;
   title: string;
   desc: string;
@@ -76,6 +78,21 @@ export function useNotifications() {
   const articlesQ = useQuery(articlesQuery({ perPage: 10 }));
   const podcastQ = useQuery(podcastQuery());
   const videosQ = useQuery(videosQuery());
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => setSignedIn(Boolean(sessionToken())), []);
+  const clubQ = useQuery({
+    queryKey: ["club-notices"],
+    queryFn: clubNotices,
+    enabled: signedIn,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+  // Register this device with the club so the plugin can send push alerts.
+  useEffect(() => {
+    if (!signedIn || typeof window === "undefined") return;
+    const token = window.localStorage.getItem(FCM_TOKEN_KEY);
+    if (token) void registerClubDevice(token, true).catch(() => undefined);
+  }, [signedIn]);
   const [seen, setSeen] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const [pushStatus, setPushStatus] = useState<NotificationPermission | "unsupported" | "default">(
@@ -196,11 +213,21 @@ export function useNotifications() {
       href: "/videos",
       image: v.thumbnail,
     }));
-    return [...articles, ...episodes, ...videos]
+    const club: NotificationItem[] = (clubQ.data ?? []).slice(0, 12).map((c) => ({
+      id: `club-${c.id}`,
+      kind: "club",
+      icon: "forum",
+      title: `${c.author.name} a écrit dans le club`,
+      desc: c.body || "Nouvelle photo partagée",
+      date: utcDate(c.created).toISOString(),
+      href: "/club",
+      image: c.image || c.author.avatar || null,
+    }));
+    return [...articles, ...episodes, ...videos, ...club]
       .filter((n) => !Number.isNaN(new Date(n.date).getTime()))
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .slice(0, 25);
-  }, [articlesQ.data, podcastQ.data, videosQ.data]);
+  }, [articlesQ.data, podcastQ.data, videosQ.data, clubQ.data]);
 
   const unread = useMemo(
     () => (hydrated ? items.filter((n) => new Date(n.date).getTime() > seen) : []),
@@ -214,6 +241,7 @@ export function useNotifications() {
         articlesQ.refetch(),
         podcastQ.refetch(),
         videosQ.refetch(),
+        ...(signedIn ? [clubQ.refetch()] : []),
       ]);
     };
 
@@ -286,6 +314,7 @@ export function useNotifications() {
       void articlesQ.refetch();
       void podcastQ.refetch();
       void videosQ.refetch();
+      if (signedIn) void clubQ.refetch();
     },
     markAllRead,
     enablePush,
